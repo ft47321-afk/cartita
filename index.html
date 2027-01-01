@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+  <title>Para ti, flaquito — 31 de diciembre de 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=La+Belle+Aurore&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --kraft-dark: #8c7051;
+      --kraft: #a68a68;
+      --kraft-light: #bfa584;
+      --beige: #e6dac6;
+      --cream: #f5efe3;
+      --off-white: #faf7f0;
+      --warm-gray: #6f665c;
+      --ink: #231f1c;
+      --burgundy: #6d2e36;
+      --tape: rgba(235, 224, 200, 0.78);
+      --shadow-deep: 0 24px 55px rgba(28, 22, 16, 0.36);
+      --shadow-paper: 0 8px 20px rgba(35, 28, 20, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 248, 232, 0.45), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(92, 74, 54, 0.25), transparent 55%),
+        linear-gradient(145deg, #d8ccb8 0%, #c6b79f 50%, #b5a389 100%);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .top-controls {
+      position: fixed;
+      top: 12px;
+      right: 14px;
+      z-index: 200;
+    }
+
+    .ctrl-btn {
+      font-family: 'Caveat', cursive;
+      font-size: 16px;
+      background: rgba(250, 247, 240, 0.92);
+      color: var(--ink);
+      border: 1px solid rgba(111, 102, 92, 0.4);
+      padding: 5px 14px;
+      border-radius: 3px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+      transition: all 0.25s ease;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--off-white);
+      border-color: var(--burgundy);
+      color: var(--burgundy);
+    }
+
+    .ctrl-btn.hidden {
+      display: none;
+    }
+
+    .scene-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 2200px;
+      -webkit-perspective: 2200px;
+      transform-origin: center center;
+    }
+
+    .card-stage {
+      position: relative;
+      width: 1120px;
+      height: 700px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+
+    .card-stage.closed {
+      transform: translateX(-25%);
+    }
+
+    .card-stage.open {
+      transform: translateX(0%);
+    }
+
+    .kraft-texture {
+      background-color: var(--kraft);
+      background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 240, 210, 0.22), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(62, 46, 30, 0.24), transparent 60%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='0.26'/%3E%3C/svg%3E");
+    }
+
+    .cream-texture {
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(ellipse at 30% 15%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(ellipse at 80% 85%, rgba(166, 138, 104, 0.14), transparent 60%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='0.14'/%3E%3C/svg%3E");
+    }
+
+    .inside-right {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      border-radius: 0 6px 6px 0;
+      box-shadow: var(--shadow-deep);
+      overflow: hidden;
+      z-index: 1;
+      border: 1px solid rgba(90, 72, 52, 0.35);
+      border-left: none;
+    }
+
+    .inside-right::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(40, 28, 16, 0.2), rgba(40, 28, 16, 0.04) 60%, transparent);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 100%;
+      transform-origin: left center;
+      -webkit-transform-origin: left center;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 1.15s cubic-bezier(0.22, 0.61, 0.36, 1);
+      z-index: 10;
+    }
+
+    .card-stage.closed .flip-leaf {
+      transform: rotateY(0deg);
+      -webkit-transform: rotateY(0deg);
+    }
+
+    .card-stage.open .flip-leaf {
+      transform: rotateY(-180deg);
+      -webkit-transform: rotateY(-180deg);
+    }
+
+    .leaf-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      transition: opacity 0.2s ease 0.38s, visibility 0.2s ease 0.38s;
+    }
+
+    .front-cover {
+      border-radius: 0 6px 6px 0;
+      box-shadow: var(--shadow-deep), inset 4px 0 12px rgba(255, 245, 225, 0.16), inset -4px -4px 18px rgba(42, 30, 18, 0.22);
+      border: 1px solid rgba(72, 54, 34, 0.45);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 42px 42px 36px;
+      text-align: center;
+      transform: translateZ(2px);
+      -webkit-transform: translateZ(2px);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .card-stage.open .front-cover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .front-cover::after {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px dashed rgba(35, 31, 28, 0.24);
+      pointer-events: none;
+    }
+
+    .cover-spine {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 14px;
+      height: 100%;
+      background: linear-gradient(to right, rgba(35, 24, 14, 0.32), rgba(255, 245, 220, 0.1) 45%, transparent);
+      pointer-events: none;
+    }
+
+    .cover-date {
+      font-size: 14px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.85;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(109, 46, 54, 0.45);
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-photo-wrap {
+      position: relative;
+      z-index: 4;
+      width: 268px;
+      background: var(--off-white);
+      padding: 12px 12px 36px;
+      box-shadow: 0 12px 26px rgba(28, 20, 12, 0.28);
+      transform: rotate(-2deg);
+      cursor: pointer;
+    }
+
+    .cover-photo-frame {
+      width: 100%;
+      height: 248px;
+      background: #231f1c;
+      overflow: hidden;
+      border: 1px solid rgba(35, 31, 28, 0.12);
+      position: relative;
+    }
+
+    .cover-photo-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(0.08) contrast(1.03);
+    }
+
+    .cover-photo-caption {
+      font-family: 'La Belle Aurore', cursive;
+      font-size: 18px;
+      color: var(--warm-gray);
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      text-align: center;
+    }
+
+    .cover-title {
+      font-family: 'Caveat', cursive;
+      font-size: 52px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 4px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .cover-subtitle {
+      font-style: italic;
+      font-size: 18px;
+      color: #2c251f;
+      max-width: 330px;
+      line-height: 1.35;
+      position: relative;
+      z-index: 2;
+    }
+
+    .open-hint {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--off-white);
+      background: var(--burgundy);
+      padding: 10px 24px;
+      border-radius: 2px;
+      box-shadow: 0 4px 12px rgba(42, 18, 22, 0.3);
+    }
+
+    .cover-scrap-1 {
+      position: absolute;
+      top: 72px;
+      right: 28px;
+      width: 56px;
+      height: 56px;
+      border: 1px solid rgba(35, 31, 28, 0.28);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--burgundy);
+      transform: rotate(14deg);
+      opacity: 0.8;
+    }
+
+    .cover-scrap-2 {
+      position: absolute;
+      bottom: 92px;
+      left: 24px;
+      width: 72px;
+      height: 36px;
+      background: var(--beige);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.14);
+      transform: rotate(-11deg);
+      clip-path: polygon(0 6%, 96% 0, 100% 90%, 4% 100%);
+      opacity: 0.72;
+    }
+
+    .inside-left {
+      transform: rotateY(180deg) translateZ(2px);
+      -webkit-transform: rotateY(180deg) translateZ(2px);
+      border-radius: 6px 0 0 6px;
+      box-shadow: var(--shadow-deep);
+      border: 1px solid rgba(90, 72, 52, 0.35);
+      border-right: none;
+      padding: 34px 40px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .card-stage.open .inside-left {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .inside-left::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 0;
+      width: 24px;
+      height: 100%;
+      background: linear-gradient(to left, rgba(40, 28, 16, 0.2), rgba(40, 28, 16, 0.04) 60%, transparent);
+      pointer-events: none;
+    }
+
+    .letter-border {
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(111, 102, 92, 0.22);
+      pointer-events: none;
+    }
+
+    .letter-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(109, 46, 54, 0.28);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .letter-date {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--warm-gray);
+    }
+
+    .letter-stamp {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--burgundy);
+      font-style: italic;
+    }
+
+    .letter-salutation {
+      font-family: 'Caveat', cursive;
+      font-size: 27px;
+      font-weight: 600;
+      color: var(--burgundy);
+      line-height: 1.05;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .letter-body {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 14.3px;
+      line-height: 1.44;
+      color: #26201b;
+      text-align: left;
+    }
+
+    .letter-body p {
+      margin: 0;
+    }
+
+    .letter-footer {
+      position: relative;
+      z-index: 2;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(111, 102, 92, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .letter-closing {
+      font-style: italic;
+      font-size: 13px;
+      color: var(--warm-gray);
+      max-width: 240px;
+    }
+
+    .letter-sign {
+      font-family: 'Caveat', cursive;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .collage-canvas {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .washi-tape {
+      position: absolute;
+      background: var(--tape);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+      border-left: 1px dashed rgba(111, 102, 92, 0.18);
+      border-right: 1px dashed rgba(111, 102, 92, 0.18);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .tape-burgundy { background: rgba(109, 46, 54, 0.74); }
+    .tape-kraft { background: rgba(166, 138, 104, 0.7); }
+    .tape-dark { background: rgba(46, 41, 37, 0.68); }
+
+    .torn-paper {
+      position: absolute;
+      pointer-events: none;
+      box-shadow: 0 3px 10px rgba(32, 24, 16, 0.14);
+    }
+
+    .torn-1 {
+      top: -12px; right: -14px; width: 250px; height: 210px;
+      background: var(--kraft-light);
+      clip-path: polygon(8% 0, 100% 0, 100% 92%, 82% 86%, 64% 96%, 45% 88%, 22% 95%, 4% 80%, 0 42%);
+      opacity: 0.55; transform: rotate(3deg);
+    }
+
+    .torn-2 {
+      bottom: -14px; left: 14px; width: 270px; height: 185px;
+      background: var(--beige);
+      clip-path: polygon(0 18%, 24% 8%, 48% 15%, 76% 4%, 100% 18%, 100% 100%, 0 100%);
+      opacity: 0.82; transform: rotate(-2deg);
+    }
+
+    .torn-3 {
+      top: 190px; left: -18px; width: 155px; height: 230px;
+      background: #dfd2bc;
+      clip-path: polygon(0 0, 88% 8%, 94% 38%, 82% 65%, 92% 94%, 0 100%);
+      opacity: 0.65; transform: rotate(-4deg);
+    }
+
+    .scrap-photo {
+      position: absolute;
+      background: var(--off-white);
+      padding: 7px 7px 18px;
+      box-shadow: var(--shadow-paper);
+      cursor: pointer;
+    }
+
+    .scrap-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scrap-photo.bw img { filter: grayscale(100%) contrast(1.08) brightness(0.98); }
+    .scrap-photo.vintage img { filter: sepia(0.24) contrast(1.05) brightness(0.97); }
+    .scrap-photo.irregular {
+      padding: 5px;
+      background: var(--beige);
+      clip-path: polygon(2% 1%, 98% 0%, 100% 97%, 95% 100%, 3% 98%, 0% 94%);
+    }
+
+    .photo-1 { top: 36px; left: 36px; width: 205px; height: 225px; transform: rotate(-4deg); z-index: 6; }
+    .photo-2 { top: 54px; right: 36px; width: 195px; height: 175px; transform: rotate(4.5deg); z-index: 5; }
+    .photo-3 { bottom: 140px; left: 56px; width: 185px; height: 210px; transform: rotate(3deg); z-index: 8; }
+    .photo-4 { bottom: 52px; right: 38px; width: 210px; height: 190px; transform: rotate(-3deg); z-index: 7; }
+
+    .scrap-label {
+      position: absolute;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .label-strip {
+      background: var(--off-white);
+      border: 1px solid rgba(111, 102, 92, 0.25);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      padding: 4px 12px;
+      font-family: 'Caveat', cursive;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .phrase-1 { top: 274px; left: 42px; font-size: 21px; transform: rotate(-3deg); color: var(--burgundy); }
+    .phrase-2 { top: 242px; right: 42px; font-size: 20px; transform: rotate(3.5deg); background: var(--beige); }
+    .phrase-3 { bottom: 82px; left: 36px; font-size: 20px; transform: rotate(-2deg); background: rgba(250, 247, 240, 0.94); }
+    .phrase-4 {
+      bottom: 20px; right: 48px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic; font-weight: 600; font-size: 16px; letter-spacing: 1px;
+      color: var(--off-white); background: var(--burgundy);
+      padding: 5px 15px; transform: rotate(1.5deg);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .deco-svg { position: absolute; pointer-events: none; z-index: 10; }
+    .vinyl-1 { top: 224px; left: 220px; width: 102px; height: 102px; z-index: 4; opacity: 0.92; }
+    .vinyl-2 { bottom: 230px; right: -28px; width: 118px; height: 118px; z-index: 3; opacity: 0.88; }
+    .vintage-camera { top: 312px; right: 120px; width: 88px; height: 66px; transform: rotate(-8deg); z-index: 11; }
+    .pressed-flower { bottom: 32px; left: 228px; width: 62px; height: 88px; transform: rotate(12deg); z-index: 11; opacity: 0.88; }
+    .stars-layer { position: absolute; inset: 0; pointer-events: none; z-index: 9; }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="top-controls">
+    <button class="ctrl-btn hidden" id="closeBtn">Cerrar tarjeta</button>
+  </div>
+
+  <!-- Inputs ocultos para subir directo al tocar la foto o el video -->
+  <input type="file" id="videoInput" accept="video/*" />
+  <input type="file" id="photoInput" accept="image/*" />
+
+  <div class="scene-wrapper" id="sceneWrapper">
+    <div class="card-stage closed" id="cardStage">
+
+      <!-- LADO DERECHO: COLLAGE -->
+      <div class="inside-right cream-texture">
+        <div class="collage-canvas">
+          <div class="torn-paper torn-1"></div>
+          <div class="torn-paper torn-2"></div>
+          <div class="torn-paper torn-3"></div>
+
+          <svg class="deco-svg vinyl-1" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56" fill="#1e1b18"/>
+            <circle cx="60" cy="60" r="46" fill="none" stroke="#35302b" stroke-width="0.8"/>
+            <circle cx="60" cy="60" r="36" fill="none" stroke="#3a342e" stroke-width="0.8"/>
+            <circle cx="60" cy="60" r="19" fill="#6d2e36"/>
+            <circle cx="60" cy="60" r="3.5" fill="#f5efe3"/>
+          </svg>
+
+          <svg class="deco-svg vinyl-2" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="56" fill="#231f1c"/>
+            <circle cx="60" cy="60" r="42" fill="none" stroke="#3c352f" stroke-width="1"/>
+            <circle cx="60" cy="60" r="20" fill="#a68a68"/>
+            <circle cx="60" cy="60" r="3.5" fill="#f5efe3"/>
+          </svg>
+
+          <div class="scrap-photo bw photo-1" data-slot="1">
+            <div class="washi-tape tape-burgundy" style="width:66px;height:18px;top:-9px;left:22px;transform:rotate(-8deg);"></div>
+            <img id="img-slot-1" src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=600&q=80" alt="Recuerdo 1" />
+          </div>
+
+          <div class="scrap-photo vintage irregular photo-2" data-slot="2">
+            <div class="washi-tape" style="width:58px;height:16px;top:-8px;right:18px;transform:rotate(12deg);"></div>
+            <img id="img-slot-2" src="https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=600&q=80" alt="Recuerdo 2" />
+          </div>
+
+          <div class="scrap-photo bw photo-3" data-slot="3">
+            <div class="washi-tape tape-kraft" style="width:64px;height:17px;top:-8px;left:50%;margin-left:-32px;transform:rotate(-3deg);"></div>
+            <img id="img-slot-3" src="https://images.unsplash.com/photo-1494774157365-9e04c6720e47?auto=format&fit=crop&w=600&q=80" alt="Recuerdo 3" />
+          </div>
+
+          <div class="scrap-photo vintage photo-4" data-slot="4">
+            <div class="washi-tape tape-dark" style="width:62px;height:16px;top:-7px;right:24px;transform:rotate(-10deg);"></div>
+            <img id="img-slot-4" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=600&q=80" alt="Recuerdo 4" />
+          </div>
+
+          <svg class="deco-svg vintage-camera" viewBox="0 0 110 80" fill="none">
+            <rect x="8" y="22" width="94" height="50" rx="5" fill="#2b2622" stroke="#1a1614" stroke-width="2"/>
+            <rect x="8" y="22" width="94" height="15" rx="3" fill="#b7a48a"/>
+            <path d="M36 22L42 12H68L74 22" fill="#b7a48a" stroke="#1a1614" stroke-width="2"/>
+            <rect x="18" y="16" width="12" height="6" rx="1" fill="#6d2e36"/>
+            <circle cx="55" cy="48" r="18" fill="#e6dac6" stroke="#1a1614" stroke-width="2"/>
+            <circle cx="55" cy="48" r="12" fill="#231f1c"/>
+            <circle cx="55" cy="48" r="6" fill="#47413b"/>
+            <circle cx="52" cy="45" r="2" fill="#faf7f0" opacity="0.8"/>
+          </svg>
+
+          <svg class="deco-svg pressed-flower" viewBox="0 0 70 100" fill="none">
+            <path d="M35 92C33 70 36 52 35 32" stroke="#5c5346" stroke-width="2" stroke-linecap="round"/>
+            <path d="M35 66C24 62 18 54 16 46C24 47 31 53 35 62" fill="#8c7051" opacity="0.72"/>
+            <path d="M35 58C45 52 52 45 54 37C46 39 39 46 35 54" fill="#8c7051" opacity="0.65"/>
+            <ellipse cx="35" cy="21" rx="7" ry="11" fill="#6d2e36" opacity="0.82"/>
+            <ellipse cx="25" cy="28" rx="10" ry="6" transform="rotate(-25 25 28)" fill="#8c434d" opacity="0.78"/>
+            <ellipse cx="45" cy="28" rx="10" ry="6" transform="rotate(25 45 28)" fill="#8c434d" opacity="0.78"/>
+            <ellipse cx="29" cy="36" rx="8" ry="5" transform="rotate(-55 29 36)" fill="#6d2e36" opacity="0.75"/>
+            <ellipse cx="41" cy="36" rx="8" ry="5" transform="rotate(55 41 36)" fill="#6d2e36" opacity="0.75"/>
+            <circle cx="35" cy="29" r="4.5" fill="#e6dac6"/>
+          </svg>
+
+          <svg class="stars-layer" viewBox="0 0 560 700" fill="none">
+            <path d="M280 65L283 74L292 77L283 80L280 89L277 80L268 77L277 74Z" fill="#6d2e36" opacity="0.72"/>
+            <path d="M510 270L512 276L518 278L512 280L510 286L508 280L502 278L508 276Z" fill="#231f1c" opacity="0.55"/>
+            <path d="M46 340L48 346L54 348L48 350L46 356L44 350L38 348L44 346Z" fill="#8c7051" opacity="0.75"/>
+            <path d="M292 452L295 461L304 464L295 467L292 476L289 467L280 464L289 461Z" fill="#231f1c" opacity="0.5"/>
+          </svg>
+
+          <div class="scrap-label label-strip phrase-1">Mi persona favorita</div>
+          <div class="scrap-label label-strip phrase-2">Qué bonito coincidir contigo</div>
+          <div class="scrap-label label-strip phrase-3">Por muchos recuerdos más</div>
+          <div class="scrap-label phrase-4">2027, vamos por más</div>
+        </div>
+      </div>
+
+      <!-- HOJA QUE GIRA -->
+      <div class="flip-leaf">
+
+        <!-- PORTADA -->
+        <div class="leaf-face front-cover kraft-texture" id="frontCover">
+          <div class="cover-spine"></div>
+          <div class="cover-scrap-1">Año<br>Nuevo</div>
+          <div class="cover-scrap-2"></div>
+
+          <div class="cover-date">31 de diciembre de 2026</div>
+
+          <div class="cover-photo-wrap" id="coverVideoBox">
+            <div class="washi-tape tape-burgundy" style="width:76px;height:18px;top:-9px;left:50%;margin-left:-38px;transform:rotate(2deg);"></div>
+            <div class="cover-photo-frame">
+              <video id="coverVideo" autoplay muted loop playsinline webkit-playsinline poster="https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=600&q=80"></video>
+            </div>
+            <div class="cover-photo-caption">nosotros</div>
+          </div>
+
+          <div>
+            <h1 class="cover-title">Para ti, flaquito</h1>
+            <p class="cover-subtitle">Un pequeño recuerdo antes de comenzar el 2027</p>
+          </div>
+
+          <div class="open-hint">Abrir aquí &rarr;</div>
+        </div>
+
+        <!-- LADO IZQUIERDO: CARTA COMPLETA -->
+        <div class="leaf-face inside-left cream-texture">
+          <div class="letter-border"></div>
+
+          <div class="letter-header">
+            <span class="letter-date">31 de diciembre de 2026</span>
+            <span class="letter-stamp">Para ti · 2027</span>
+          </div>
+
+          <div class="letter-salutation">Para ti, antes de comenzar un nuevo año.</div>
+
+          <div class="letter-body">
+            <p>No quería que terminara este año sin escribirte algo.</p>
+
+            <p>Es bonito pensar que, aunque ya nos conocíamos desde hace aproximadamente diez años, fue hasta este año que tuvimos la oportunidad de conocernos de verdad, compartir más cosas y descubrir lo que podíamos llegar a ser juntos.</p>
+
+            <p>Me da mucha alegría que la vida nos haya dado esta oportunidad y que, entre tantas cosas que pasaron durante este año, también haya llegado la oportunidad de tenerte en mi vida de esta manera. Gracias por cada momento, por las risas, por las experiencias y por todo lo que hemos compartido. Sé que todavía tenemos muchísimo por conocer el uno del otro, pero me gusta saber que tenemos la oportunidad de seguir haciéndolo.</p>
+
+            <p>Para este 2027 deseo de todo corazón que te vaya increíble. Que puedas cumplir tus metas, que se te presenten oportunidades bonitas, que tengas mucha salud y que cada esfuerzo que haces te acerque a todo eso que quieres conseguir. Quiero verte lograr muchas cosas y sentirte orgulloso de todo lo que eres capaz de hacer. Y para nosotros, deseo que sea un año muy bonito. Que nos vaya muy bien como novios, que tengamos muchos momentos juntos, que aprendamos a entendernos cada vez mejor y que nunca nos falten las ganas de seguir construyendo esto que tenemos. Que podamos disfrutar mucho, incluso de las cosas más sencillas.</p>
+
+            <p>No sé exactamente qué nos espera este año, pero sí sé que me hace mucha ilusión vivirlo contigo. Gracias por haber sido una de las partes bonitas de mi 2026.</p>
+
+            <p><em>Feliz año Nuevo, flaquito. Que este sea un gran año para ti y para nosotros.</em></p>
+          </div>
+
+          <div class="letter-footer">
+            <span class="letter-closing">31 de diciembre de 2026</span>
+            <span class="letter-sign">Con cariño, Xime</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById('cardStage');
+    const wrapper = document.getElementById('sceneWrapper');
+    const frontCover = document.getElementById('frontCover');
+    const closeBtn = document.getElementById('closeBtn');
+    const coverVideoBox = document.getElementById('coverVideoBox');
+    const coverVideo = document.getElementById('coverVideo');
+    const videoInput = document.getElementById('videoInput');
+    const photoInput = document.getElementById('photoInput');
+
+    let activeSlot = 1;
+
+    function fitCardToViewport() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const baseW = stage.classList.contains('closed') ? 560 : 1120;
+      const baseH = 700;
+      const scale = Math.min((vw - 16) / baseW, (vh - 44) / baseH, 1.0);
+      wrapper.style.transform = `scale(${Math.max(scale, 0.3)})`;
+    }
+
+    function openCard() {
+      stage.classList.remove('closed');
+      stage.classList.add('open');
+      closeBtn.classList.remove('hidden');
+      fitCardToViewport();
+    }
+
+    function closeCard() {
+      stage.classList.remove('open');
+      stage.classList.add('closed');
+      closeBtn.classList.add('hidden');
+      fitCardToViewport();
+      if (coverVideo.src) coverVideo.play().catch(() => {});
+    }
+
+    // Tocar el recuadro del video en portada -> abre galería de videos
+    coverVideoBox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      videoInput.value = '';
+      videoInput.click();
+    });
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      coverVideo.src = url;
+      coverVideo.play().catch(() => {});
+    });
+
+    // Tocar cualquier otra parte de la portada -> abre la tarjeta
+    frontCover.addEventListener('click', () => {
+      if (stage.classList.contains('closed')) openCard();
+    });
+
+    closeBtn.addEventListener('click', closeCard);
+
+    // Tocar cualquiera de las 4 fotos del collage -> abre galería de imágenes
+    document.querySelectorAll('.scrap-photo').forEach(slotEl => {
+      slotEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activeSlot = slotEl.getAttribute('data-slot');
+        photoInput.value = '';
+        photoInput.click();
+      });
+    });
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = document.getElementById(`img-slot-${activeSlot}`);
+        if (img) img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener('resize', fitCardToViewport);
+    window.addEventListener('load', fitCardToViewport);
+    fitCardToViewport();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pen</title>
+  </head>
+  <body>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
